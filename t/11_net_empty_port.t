@@ -70,7 +70,16 @@ $port = empty_port ('alpha', 'udp');
 cmp_ok ($port, '>', 49151, 'Specified non-numeric port and udp proto to empty_port');
 
 
-$port = empty_port ();
+# Hold the port by binding (without listening) so that nothing else can
+# start listening on it while wait_port() polls it for up to 10 seconds.
+# Connections to it are refused, so wait_port() must return false. (#71)
+my $held = IO::Socket::IP->new(
+    Proto     => 'tcp',
+    LocalAddr => '127.0.0.1',
+    LocalPort => 0,
+    V6Only    => 1,
+) or die "failed to bind a TCP socket: $!";
+$port = $held->sockport;
 ok (!wait_port ($port, 0.1, 2, 'tcp'),
     '4 args to wait_port (backwards compat)');
 ok (!wait_port ($port, 0.2, 'tcp'),
