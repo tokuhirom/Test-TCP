@@ -1,4 +1,4 @@
-requires 'perl', '5.014';
+requires 'perl', '5.024';
 requires 'IO::Socket::INET';
 requires 'IO::Socket::IP';
 requires 'Test::SharedFork', '0.29';
