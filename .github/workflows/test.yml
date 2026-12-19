@@ -11,6 +11,7 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -42,6 +43,7 @@ jobs:
 
   other-os:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -55,4 +57,4 @@ jobs:
           perl-version: latest
           distribution: ${{ matrix.os == 'windows-latest' && 'strawberry' || 'default' }}
       - run: cpanm -nq --installdeps .
-      - run: prove -lr t
+      - run: prove -lrv --timer t
