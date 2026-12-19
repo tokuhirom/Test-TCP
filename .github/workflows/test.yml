@@ -57,4 +57,15 @@ jobs:
           perl-version: latest
           distribution: ${{ matrix.os == 'windows-latest' && 'strawberry' || 'default' }}
       - run: cpanm -nq --installdeps .
-      - run: prove -lrv --timer t
+      - name: Run each test with a timeout
+        shell: bash
+        run: |
+          rc=0
+          for f in t/*.t; do
+            echo "::group::$f"
+            timeout 120 prove -lv "$f"; r=$?
+            echo "::endgroup::"
+            echo "RESULT $f exit=$r"
+            [ $r -ne 0 ] && rc=1
+          done
+          exit $rc
