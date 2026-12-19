@@ -40,7 +40,7 @@ sub listen_socket {
     return _listen_socket($host, undef, $proto);
 }
 
-# get a empty port on 49152 .. 65535
+# get an empty port: chosen by the OS, or searched from port+1 up to 65000
 # http://www.iana.org/assignments/port-numbers
 sub empty_port {
     my ($host, $port, $proto) = @_ && ref $_[0] eq 'HASH' ? ($_[0]->{host}, $_[0]->{port}, $_[0]->{proto}) : (undef, @_);
@@ -252,7 +252,14 @@ specifies the address on which the search should be performed.  Default is C<< 1
 
 =item C<< port >>
 
-Lower bound of the search for an empty port.  If omitted, the function searches for an empty port within 49152..65535.
+Where to start the search for an empty port.
+
+If omitted, the function binds to port 0 and returns the port that the OS
+picked, so the result is in the OS's ephemeral port range.
+
+If given, the ports from C<< port + 1 >> up to 65000 are tried in order and
+the first free one is returned.  A value that is not a number, or that is
+49152 or above, is treated as 49152, so the search then starts at 49153.
 
 See L<http://www.iana.org/assignments/port-numbers>
 
@@ -266,7 +273,7 @@ To maintain backwards compatibility, the function accepts scalar arguments as we
 the second parameter:
 
     my $port = empty_port(1024, 'udp');
-    # use 49152..65535 range
+    # let the OS pick the port
     my $port = empty_port(undef, 'udp');
 
 =item C<< check_port(\%args) >>
