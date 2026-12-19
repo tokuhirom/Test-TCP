@@ -7,7 +7,7 @@ use Fcntl;
 use IO::Socket::IP;
 use Time::HiRes ();
 
-our $VERSION = '2.22';
+our $VERSION = '2.23';
 
 our @EXPORT = qw/ can_bind empty_port check_port wait_port /;
 our @EXPORT_OK = qw/ listen_socket /;
