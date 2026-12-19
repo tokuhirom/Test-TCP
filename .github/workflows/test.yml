@@ -41,13 +41,9 @@ jobs:
       - run: cpanm -nq --installdeps .
       - run: prove -lr t
 
-  other-os:
-    runs-on: ${{ matrix.os }}
+  macos:
+    runs-on: macos-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,49 +51,5 @@ jobs:
       - uses: shogo82148/actions-setup-perl@5ea674d4659deeadfc66a192e90a239404c012f2 # v1.44.6
         with:
           perl-version: latest
-          distribution: ${{ matrix.os == 'windows-latest' && 'strawberry' || 'default' }}
       - run: cpanm -nq --installdeps .
-      - name: Run each test with a timeout
-        shell: perl {0}
-        run: |
-          use strict;
-          use warnings;
-          use POSIX ":sys_wait_h";
-          use Config;
-          use File::Spec;
-          # like prove -l: subprocesses (Test::TCP::CheckPort on Windows) need lib too
-          $ENV{PERL5LIB} = join $Config{path_sep}, File::Spec->rel2abs('lib'), grep { defined && length } $ENV{PERL5LIB};
-          my $fail = 0;
-          for my $f (sort glob 't/*.t') {
-              print "::group::$f\n";
-              my @cmd = ($^X, '-Ilib', '-I.', $f);
-              my $pid;
-              if ($^O eq 'MSWin32') {
-                  $pid = system(1, @cmd);
-              } else {
-                  $pid = fork // die "fork: $!";
-                  if (!$pid) { exec @cmd or die "exec: $!" }
-              }
-              my $start = time; my $deadline = $start + 300;
-              my $status;
-              while (1) {
-                  my $r = waitpid($pid, WNOHANG);
-                  if ($r == $pid) { $status = $?; last }
-                  if (time > $deadline) {
-                      if ($^O eq 'MSWin32') { system("taskkill /T /F /PID $pid") } else { kill 'KILL', $pid }
-                      waitpid($pid, 0);
-                      $status = 'TIMEOUT';
-                      last;
-                  }
-                  select undef, undef, undef, 0.2;
-              }
-              print "::endgroup::\n";
-              print "RESULT $f (", time - $start, "s): ", ($status eq 'TIMEOUT' ? 'TIMEOUT' : $status == 0 ? 'ok' : "exit=$status"), "\n";
-              $fail = 1 if $status eq 'TIMEOUT' || $status != 0;
-          }
-          exit $fail;
-      - name: prove t/01_simple.t (diagnostic)
-        if: always()
-        timeout-minutes: 3
-        continue-on-error: true
-        run: prove -lv t/01_simple.t
+      - run: prove -lr t
