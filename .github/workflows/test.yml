@@ -63,7 +63,7 @@ jobs:
           rc=0
           for f in t/*.t; do
             echo "::group::$f"
-            timeout 120 prove -lv "$f"; r=$?
+            if command -v timeout >/dev/null; then timeout 120 prove -lv "$f"; else perl -e 'alarm shift; exec @ARGV' 120 prove -lv "$f"; fi; r=$?
             echo "::endgroup::"
             echo "RESULT $f exit=$r"
             [ $r -ne 0 ] && rc=1
