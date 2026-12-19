@@ -73,7 +73,7 @@
          "web" : "https://github.com/tokuhirom/Test-TCP"
       }
    },
-   "version" : "2.23",
+   "version" : "2.24",
    "x_contributors" : [
       "Alex Vandiver <alex@chmrr.net>",
       "Andrii Melnykov <andy.melnikov@gmail.com>",

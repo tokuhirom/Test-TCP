@@ -11,7 +11,7 @@ use ExtUtils::MakeMaker 6.64;
 my %WriteMakefileArgs = (
     NAME     => 'Test::TCP',
     DISTNAME => 'Test-TCP',
-    VERSION  => '2.23',
+    VERSION  => '2.24',
     EXE_FILES => [glob('script/*'), glob('bin/*')],
     CONFIGURE_REQUIRES => {
   "ExtUtils::MakeMaker" => "6.64"
@@ -31,7 +31,7 @@ my %WriteMakefileArgs = (
   "Test::More" => 0,
   "Test::SharedFork" => "0.29",
   "Time::HiRes" => 0,
-  "perl" => "5.014"
+  "perl" => "5.024"
 }
 ,
 );

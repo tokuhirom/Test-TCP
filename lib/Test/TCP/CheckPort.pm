@@ -4,7 +4,7 @@ use warnings;
 use base qw/Exporter/;
 use Net::EmptyPort qw();
 
-our $VERSION = '2.23';
+our $VERSION = '2.24';
 
 our @EXPORT = qw/ check_port /;
 
