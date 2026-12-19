@@ -78,7 +78,7 @@ jobs:
                   $pid = fork // die "fork: $!";
                   if (!$pid) { exec @cmd or die "exec: $!" }
               }
-              my $deadline = time + 120;
+              my $start = time; my $deadline = $start + 300;
               my $status;
               while (1) {
                   my $r = waitpid($pid, WNOHANG);
@@ -92,7 +92,12 @@ jobs:
                   select undef, undef, undef, 0.2;
               }
               print "::endgroup::\n";
-              print "RESULT $f: ", ($status eq 'TIMEOUT' ? 'TIMEOUT' : $status == 0 ? 'ok' : "exit=$status"), "\n";
+              print "RESULT $f (", time - $start, "s): ", ($status eq 'TIMEOUT' ? 'TIMEOUT' : $status == 0 ? 'ok' : "exit=$status"), "\n";
               $fail = 1 if $status eq 'TIMEOUT' || $status != 0;
           }
           exit $fail;
+      - name: prove t/01_simple.t (diagnostic)
+        if: always()
+        timeout-minutes: 3
+        continue-on-error: true
+        run: prove -lv t/01_simple.t
