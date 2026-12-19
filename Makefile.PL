@@ -31,7 +31,7 @@ my %WriteMakefileArgs = (
   "Test::More" => 0,
   "Test::SharedFork" => "0.29",
   "Time::HiRes" => 0,
-  "perl" => "5.008001"
+  "perl" => "5.014"
 }
 ,
 );
