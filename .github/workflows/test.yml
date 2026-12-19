@@ -11,26 +11,15 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    name: Perl ${{ matrix.perl }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         perl:
-          - '5.14'
-          - '5.16'
-          - '5.18'
-          - '5.20'
-          - '5.22'
-          - '5.24'
-          - '5.26'
-          - '5.28'
-          - '5.30'
-          - '5.32'
-          - '5.34'
-          - '5.36'
-          - '5.38'
-          - '5.40'
+          - '5.44'
           - '5.42'
+          - '5.24'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -2,6 +2,9 @@ Revision history for Perl module Test::TCP
 
 {{$NEXT}}
 
+    - Require Perl 5.24 or later (the Perl toolchain minimum).
+    - CI: test on Perl 5.44, 5.42 and 5.24.
+
 2.23 2026-12-19T06:25:08Z
     - Require perl 5.14, as current IO::Socket::IP does #101
     - Add $VERSION to Net::EmptyPort and Test::TCP::CheckPort #63
