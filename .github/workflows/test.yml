@@ -58,14 +58,37 @@ jobs:
           distribution: ${{ matrix.os == 'windows-latest' && 'strawberry' || 'default' }}
       - run: cpanm -nq --installdeps .
       - name: Run each test with a timeout
-        shell: bash
+        shell: perl {0}
         run: |
-          rc=0
-          for f in t/*.t; do
-            echo "::group::$f"
-            if command -v timeout >/dev/null; then timeout 120 prove -lv "$f"; else perl -e 'alarm shift; exec @ARGV' 120 prove -lv "$f"; fi; r=$?
-            echo "::endgroup::"
-            echo "RESULT $f exit=$r"
-            [ $r -ne 0 ] && rc=1
-          done
-          exit $rc
+          use strict;
+          use warnings;
+          use POSIX ":sys_wait_h";
+          my $fail = 0;
+          for my $f (sort glob 't/*.t') {
+              print "::group::$f\n";
+              my @cmd = ($^X, '-Ilib', '-I.', $f);
+              my $pid;
+              if ($^O eq 'MSWin32') {
+                  $pid = system(1, @cmd);
+              } else {
+                  $pid = fork // die "fork: $!";
+                  if (!$pid) { exec @cmd or die "exec: $!" }
+              }
+              my $deadline = time + 120;
+              my $status;
+              while (1) {
+                  my $r = waitpid($pid, WNOHANG);
+                  if ($r == $pid) { $status = $?; last }
+                  if (time > $deadline) {
+                      if ($^O eq 'MSWin32') { system("taskkill /T /F /PID $pid") } else { kill 'KILL', $pid }
+                      waitpid($pid, 0);
+                      $status = 'TIMEOUT';
+                      last;
+                  }
+                  select undef, undef, undef, 0.2;
+              }
+              print "::endgroup::\n";
+              print "RESULT $f: ", ($status eq 'TIMEOUT' ? 'TIMEOUT' : $status == 0 ? 'ok' : "exit=$status"), "\n";
+              $fail = 1 if $status eq 'TIMEOUT' || $status != 0;
+          }
+          exit $fail;
